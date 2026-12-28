@@ -1,0 +1,49 @@
+import dotenv from 'dotenv';
+dotenv.config();
+
+import app from './app.js';
+import { connectDB } from './config/db.js';
+import { startEscalationJob } from './jobs/escalationJob.js';
+
+const PORT = process.env.PORT || 5000;
+
+// Initialize Server
+const startServer = async () => {
+  // Connect to database
+  await connectDB();
+
+  // Start background cron jobs
+  startEscalationJob();
+
+  const server = app.listen(PORT, () => {
+    console.log(`\n=================================================`);
+    console.log(`🚀 SevaTrack API Server running on port ${PORT}`);
+    console.log(`📍 Health Check: http://localhost:${PORT}/api/health`);
+    console.log(`⚙️  Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`🤖 AI Provider: ${process.env.AI_PROVIDER || 'rule'}`);
+    console.log(`=================================================\n`);
+  });
+
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`❌ Port ${PORT} is already in use. Terminating process so nodemon can restart cleanly.`);
+      process.exit(1);
+    } else {
+      console.error('Server listen error:', err);
+      process.exit(1);
+    }
+  });
+
+  // Handle unhandled promise rejections
+  process.on('unhandledRejection', (err) => {
+    console.error('Unhandled Promise Rejection:', err);
+  });
+
+  // Handle uncaught exceptions
+  process.on('uncaughtException', (err) => {
+    console.error('Uncaught Exception:', err);
+    process.exit(1);
+  });
+};
+
+startServer();
