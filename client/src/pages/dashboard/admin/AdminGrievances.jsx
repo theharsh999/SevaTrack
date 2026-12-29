@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   FileText,
   Search,
@@ -40,13 +41,16 @@ const WARDS = [
 ];
 
 export const AdminGrievances = () => {
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+
   const [grievances, setGrievances] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
   // Filters State
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [department, setDepartment] = useState('all');
   const [status, setStatus] = useState('all');
   const [priority, setPriority] = useState('all');
@@ -64,6 +68,14 @@ export const AdminGrievances = () => {
 
   // Department directory for filters
   const [deptList, setDeptList] = useState([]);
+
+  useEffect(() => {
+    const paramSearch = searchParams.get('search');
+    if (paramSearch !== null && paramSearch !== search) {
+      setSearch(paramSearch);
+      setPage(1);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     adminService.getDepartments().then((res) => {

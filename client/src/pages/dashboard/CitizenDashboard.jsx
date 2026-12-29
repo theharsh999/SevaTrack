@@ -49,12 +49,19 @@ export const CitizenDashboard = () => {
       setLoading(true);
       try {
         const [statsRes, listRes] = await Promise.all([
-          grievanceService.getMyStats().catch(() => ({ data: { stats: {} } })),
+          grievanceService.getMyStats().catch(() => ({ data: {} })),
           grievanceService.getMyGrievances({ limit: 5, sort: 'newest' }).catch(() => ({ data: { grievances: [] } })),
         ]);
 
-        if (statsRes?.data?.stats) {
-          setStats(statsRes.data.stats);
+        const statsPayload = statsRes?.data?.stats || statsRes?.data;
+        if (statsPayload && typeof statsPayload === 'object') {
+          setStats((prev) => ({
+            ...prev,
+            total: statsPayload.total ?? 0,
+            pending: statsPayload.pending ?? 0,
+            inProgress: statsPayload.inProgress ?? 0,
+            resolved: statsPayload.resolved ?? 0,
+          }));
         }
         if (listRes?.data?.grievances) {
           setRecentGrievances(listRes.data.grievances);
@@ -92,7 +99,7 @@ export const CitizenDashboard = () => {
         }
       />
 
-      {/* Awaiting Feedback Prompt Banner (Prompt 7) */}
+      {/* Awaiting Feedback Banner */}
       {recentGrievances.some((g) => g.status === 'Resolved' && !g.feedback?.rating) && (
         (() => {
           const unratedItem = recentGrievances.find((g) => g.status === 'Resolved' && !g.feedback?.rating);

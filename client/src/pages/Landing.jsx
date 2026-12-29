@@ -226,7 +226,7 @@ export const Landing = () => {
             <form onSubmit={handleTrackSubmit} className="relative flex items-center">
               <input
                 type="text"
-                placeholder="Enter Ticket ID (e.g. CIV-2026-8941)..."
+                placeholder="Enter Ticket ID (e.g. GRV-2026-000001)..."
                 value={trackingId}
                 onChange={(e) => setTrackingId(e.target.value)}
                 className="w-full pl-11 pr-28 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 shadow-sm backdrop-blur"

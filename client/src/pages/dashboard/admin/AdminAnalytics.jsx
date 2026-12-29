@@ -81,6 +81,28 @@ export const AdminAnalytics = () => {
     leaderboard = [],
   } = analytics;
 
+  const totalSlaResolved = slaComplianceByDept.reduce((sum, d) => sum + (d.totalResolved || 0), 0);
+  const overallSlaCompliance =
+    totalSlaResolved > 0
+      ? (
+          slaComplianceByDept.reduce(
+            (sum, d) => sum + (d.complianceRate || 0) * (d.totalResolved || 0),
+            0
+          ) / totalSlaResolved
+        ).toFixed(1)
+      : null;
+
+  const totalResolutionCount = resolutionTimeByDept.reduce((sum, d) => sum + (d.count || 0), 0);
+  const overallAvgTurnaround =
+    totalResolutionCount > 0
+      ? (
+          resolutionTimeByDept.reduce(
+            (sum, d) => sum + (d.avgHours || 0) * (d.count || 0),
+            0
+          ) / totalResolutionCount
+        ).toFixed(1)
+      : null;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -135,7 +157,7 @@ export const AdminAnalytics = () => {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black text-indigo-600 dark:text-indigo-400">
-              {aiAccuracy.accuracyRate || 95}%
+              {aiAccuracy.accuracyRate != null ? `${aiAccuracy.accuracyRate}%` : '—'}
             </span>
             <span className="text-xs text-slate-500">model classification precision</span>
           </div>
@@ -155,12 +177,12 @@ export const AdminAnalytics = () => {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black text-emerald-600 dark:text-emerald-400">
-              93.8%
+              {overallSlaCompliance != null ? `${overallSlaCompliance}%` : '—'}
             </span>
             <span className="text-xs text-slate-500">completed within deadline</span>
           </div>
           <p className="text-xs text-slate-500 mt-2">
-            Strict resolution adherence across 9 departments within statutory Citizen Charter limits.
+            Strict resolution adherence across {byDepartment.length || 0} departments within statutory Citizen Charter limits.
           </p>
         </Card>
 
@@ -175,7 +197,7 @@ export const AdminAnalytics = () => {
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-black text-amber-600 dark:text-amber-400">
-              26.4h
+              {overallAvgTurnaround != null ? `${overallAvgTurnaround}h` : '—'}
             </span>
             <span className="text-xs text-slate-500">average resolution cycle</span>
           </div>
@@ -373,17 +395,21 @@ export const AdminAnalytics = () => {
                     {item.resolvedRate}%
                   </td>
                   <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-400">
-                    {item.avgResolutionHours}h
+                    {item.avgResolutionHours != null ? `${item.avgResolutionHours}h` : '—'}
                   </td>
                   <td className="py-3.5 px-4 font-semibold text-slate-800 dark:text-slate-200">
-                    {item.slaComplianceRate}%
+                    {item.slaComplianceRate != null ? `${item.slaComplianceRate}%` : '—'}
                   </td>
                   <td className="py-3.5 px-4">
-                    <div className="flex items-center gap-1 text-amber-500 font-semibold text-xs">
-                      <Star className="w-3.5 h-3.5 fill-current" />
-                      <span>{item.avgRating || 4.5}</span>
-                      <span className="text-[10px] text-slate-400">({item.ratingCount || 12})</span>
-                    </div>
+                    {item.avgRating != null ? (
+                      <div className="flex items-center gap-1 text-amber-500 font-semibold text-xs">
+                        <Star className="w-3.5 h-3.5 fill-current" />
+                        <span>{item.avgRating}</span>
+                        <span className="text-[10px] text-slate-400">({item.ratingCount || 0})</span>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-slate-400">—</span>
+                    )}
                   </td>
                   <td className="py-3.5 px-4 text-right">
                     <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300 border border-brand-200 dark:border-brand-800">

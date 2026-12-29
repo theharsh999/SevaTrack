@@ -128,15 +128,12 @@ export const evaluateGrievanceSla = async (grievance, systemActor = { _id: null,
     // Rule 1: Escalation Level 1
     if (currentLevel === 0 || grievance.status !== 'Escalated') {
       try {
-        grievance.sla.breached = true;
-        grievance.sla.escalationLevel = 1;
-        grievance.sla.escalatedAt = new Date();
-
         const updated = await applyTransition(
           grievance,
           'Escalated',
           systemActor,
-          'Automated SLA monitoring: Target resolution deadline breached. Escalated to Tier 1 supervisory review.'
+          'Automated SLA monitoring: Target resolution deadline breached. Escalated to Tier 1 supervisory review.',
+          { escalationLevel: Math.max(1, currentLevel) }
         );
 
         return { action: 'escalate_level_1', grievance: updated };

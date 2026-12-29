@@ -82,14 +82,24 @@ export const OfficerDashboard = () => {
         title={`Officer Workbench — ${officerName}`}
         subtitle={`${officerDesignation} • ${departmentName} (${departmentCode}) • Jurisdiction: ${officerWard}`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link to="/dashboard/officer/stats">
-              <Button variant="outline" size="sm" leftIcon={<TrendingUp className="w-4 h-4" />}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="whitespace-nowrap font-semibold text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-600"
+                leftIcon={<TrendingUp className="w-4 h-4" />}
+              >
                 Department Analytics
               </Button>
             </Link>
             <Link to="/dashboard/officer/assigned">
-              <Button variant="primary" size="sm" rightIcon={<ArrowRight className="w-4 h-4" />}>
+              <Button
+                variant="primary"
+                size="sm"
+                className="whitespace-nowrap font-semibold"
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+              >
                 Assigned Grievances
               </Button>
             </Link>
@@ -111,7 +121,7 @@ export const OfficerDashboard = () => {
                   {departmentCode} Nodal Officer
                 </Badge>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                 {officerDesignation} &bull; {user?.email}
               </p>
             </div>
@@ -174,7 +184,7 @@ export const OfficerDashboard = () => {
                 Needs Immediate Attention
               </h3>
             </div>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
               High Severity &amp; Approaching Breach
             </span>
           </div>
@@ -182,7 +192,7 @@ export const OfficerDashboard = () => {
           {loading ? (
             <Skeleton className="h-44 w-full" />
           ) : !stats?.needsAttention || stats.needsAttention.length === 0 ? (
-            <Card className="p-6 text-center text-xs text-slate-400">
+            <Card className="p-6 text-center text-xs text-slate-600 dark:text-slate-300">
               <ShieldCheck className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
               <span>No overdue or critical grievances currently pending in this queue. Great job!</span>
             </Card>
@@ -205,7 +215,7 @@ export const OfficerDashboard = () => {
                     <h4 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate mt-1.5" title={item.title}>
                       {item.title}
                     </h4>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {item.location?.ward} &bull; {item.category}
                     </p>
                   </div>
@@ -264,11 +274,11 @@ export const OfficerDashboard = () => {
           <Card className="p-4 bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 text-xs">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[11px] text-slate-400 uppercase font-semibold">
+                <span className="text-[11px] text-slate-600 dark:text-slate-300 uppercase font-semibold tracking-wider">
                   Avg Redressal Speed
                 </span>
                 <p className="text-xl font-bold font-mono text-slate-900 dark:text-white mt-0.5">
-                  {stats?.averageResolutionHours ?? 32} Hours
+                  {stats?.averageResolutionHours != null ? `${stats.averageResolutionHours} Hours` : '—'}
                 </p>
               </div>
               <Link to="/dashboard/officer/stats">
@@ -288,7 +298,7 @@ export const OfficerDashboard = () => {
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
               Recent Department Activity
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
               Latest complaints routed to {departmentName}.
             </p>
           </div>
@@ -312,7 +322,7 @@ export const OfficerDashboard = () => {
         ) : (
           <div className="overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-subtle">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-500 font-semibold uppercase tracking-wider">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Ticket ID</th>
                   <th className="py-3 px-4">Issue Title & Category</th>
@@ -337,7 +347,7 @@ export const OfficerDashboard = () => {
                       <div className="font-semibold text-slate-900 dark:text-white truncate" title={g.title}>
                         {g.title}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">{g.category}</div>
+                      <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{g.category}</div>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <PriorityBadge priority={g.priority} size="sm" />
@@ -349,7 +359,7 @@ export const OfficerDashboard = () => {
                       <SlaBadge dueAt={g.sla?.dueAt} status={g.status} />
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap text-slate-700 dark:text-slate-300">
-                      {g.assignedOfficer?.name || <span className="text-slate-400 italic">Unassigned</span>}
+                      {g.assignedOfficer?.name || <span className="text-slate-500 dark:text-slate-400 italic">Unassigned</span>}
                     </td>
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="w-3 h-3" />}>

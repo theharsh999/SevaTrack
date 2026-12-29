@@ -45,6 +45,7 @@ import PriorityBadge from '../../../components/ui/PriorityBadge';
 import Button from '../../../components/ui/Button';
 import Skeleton from '../../../components/ui/Skeleton';
 import adminService from '../../../services/adminService';
+import grievanceService from '../../../services/grievanceService';
 import AdminGrievanceDrawer from './AdminGrievanceDrawer';
 import { useAuth } from '../../../context/AuthContext';
 
@@ -97,9 +98,21 @@ export const AdminDashboard = () => {
     fetchDashboardData();
   }, []);
 
-  const handleOpenDrawer = (grievance) => {
+  const handleOpenDrawer = async (grievance) => {
     setSelectedGrievance(grievance);
     setDrawerOpen(true);
+
+    if (!grievance?._id) return;
+    try {
+      const res = await grievanceService.getGrievanceById(grievance._id);
+      const full = res?.data?.grievance || res?.grievance;
+      if (full) {
+        setSelectedGrievance(full);
+      }
+    } catch (err) {
+      console.error('Failed to fetch full grievance details for drawer:', err);
+      toast.error('Could not load complete ticket details.');
+    }
   };
 
   const handleGrievanceUpdated = (updated) => {
@@ -185,60 +198,71 @@ export const AdminDashboard = () => {
         }
       />
 
-      {/* 1. HERO KPI ROW */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 sm:gap-4">
-        <StatCard
-          icon={FileText}
-          title="Total Registered"
-          value={kpis.totalGrievances || 0}
-          subtitle="All-time civic volume"
-          color="brand"
-        />
-        <StatCard
-          icon={Clock}
-          title="Active Open"
-          value={kpis.openGrievances || 0}
-          subtitle="Assigned / In field squad"
-          color="amber"
-        />
-        <StatCard
-          icon={CheckCircle2}
-          title="Resolution Rate"
-          value={`${kpis.resolutionRate || 0}%`}
-          subtitle={`${kpis.resolvedGrievances || 0} closed cases`}
-          color="emerald"
-        />
-        <StatCard
-          icon={TrendingUp}
-          title="SLA Compliance"
-          value={`${kpis.slaComplianceRate || 0}%`}
-          subtitle="Resolved within window"
-          color="blue"
-        />
-        <StatCard
-          icon={Star}
-          title="Citizen Rating"
-          value={`${kpis.avgSatisfactionRating ? Number(kpis.avgSatisfactionRating).toFixed(1) : '4.6'}★`}
-          subtitle={`${kpis.totalRated || 14} verified reviews`}
-          color="amber"
-        />
-        <StatCard
-          icon={AlertTriangle}
-          title="Escalations"
-          value={kpis.escalatedCount || 0}
-          subtitle="Breached SLA targets"
-          color="rose"
-        />
-        <StatCard
-          icon={ShieldAlert}
-          title="Overdue Tasks"
-          value={kpis.overdueCount || 0}
-          subtitle="Requires commissioner push"
-          color="purple"
-        />
+      {/* 1. HERO KPI ROWS */}
+      <div className="space-y-4">
+        {/* Top Row: 4 Primary KPIs */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard
+            icon={FileText}
+            title="Total Registered"
+            value={kpis.totalGrievances || 0}
+            subtitle="All-time civic volume"
+            color="brand"
+          />
+          <StatCard
+            icon={Clock}
+            title="Active Open"
+            value={kpis.openGrievances || 0}
+            subtitle="Assigned / In field squad"
+            color="amber"
+          />
+          <StatCard
+            icon={CheckCircle2}
+            title="Resolution Rate"
+            value={`${kpis.resolutionRate || 0}%`}
+            subtitle={`${kpis.resolvedGrievances || 0} closed cases`}
+            color="emerald"
+          />
+          <StatCard
+            icon={TrendingUp}
+            title="SLA Compliance"
+            value={kpis.slaComplianceRate != null ? `${kpis.slaComplianceRate}%` : '—'}
+            subtitle={
+              kpis.slaEvaluatedCount > 0
+                ? `${kpis.slaCompliantCount ?? 0} of ${kpis.slaEvaluatedCount} on time (incl. overdue)`
+                : 'No resolved or overdue tickets'
+            }
+            color="blue"
+          />
+        </div>
+
+        {/* Bottom Row: 3 Secondary KPIs */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatCard
+            icon={Star}
+            title="Citizen Rating"
+            value={kpis.avgSatisfactionRating != null ? `${Number(kpis.avgSatisfactionRating).toFixed(1)}★` : '—'}
+            subtitle={`${kpis.totalRated || 0} verified reviews`}
+            color="amber"
+          />
+          <StatCard
+            icon={AlertTriangle}
+            title="Escalations"
+            value={kpis.escalatedCount || 0}
+            subtitle="Breached SLA targets"
+            color="rose"
+          />
+          <StatCard
+            icon={ShieldAlert}
+            title="Overdue Tasks"
+            value={kpis.overdueCount || 0}
+            subtitle="Requires commissioner push"
+            color="purple"
+          />
+        </div>
       </div>
 
-      {/* DEMO CONTROLS CARD (Prompt 7 Evaluator Controls) */}
+      {/* Evaluator Demo Controls Card */}
       <Card className="p-4 sm:p-5 border-amber-300 dark:border-amber-700/60 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent shadow-xs">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -311,14 +335,14 @@ export const AdminDashboard = () => {
             <div>
               <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Auto-Routing Share</span>
               <strong className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
-                {ai.autoRoutingRate || 95}%
+                {ai.autoRoutingRate != null ? `${ai.autoRoutingRate}%` : '—'}
               </strong>
             </div>
             <div className="hidden sm:block w-px h-8 bg-indigo-200 dark:bg-indigo-800/60" />
             <div>
               <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Top Issue Trend</span>
               <strong className="text-sm font-bold text-slate-900 dark:text-white">
-                {ai.topCategoryThisWeek}
+                {ai.topCategoryThisWeek || '—'}
               </strong>
             </div>
             <div className="hidden sm:block w-px h-8 bg-indigo-200 dark:bg-indigo-800/60" />
@@ -349,7 +373,7 @@ export const AdminDashboard = () => {
                 <span>Civic Grievance Inflow vs Redressal (Last 30 Days)</span>
               </CardTitle>
             </div>
-            <span className="text-xs text-slate-400">Daily ticket throughput</span>
+            <span className="text-xs text-slate-600 dark:text-slate-300">Daily ticket throughput</span>
           </CardHeader>
 
           <div className="h-64 sm:h-72 w-full">
@@ -400,7 +424,7 @@ export const AdminDashboard = () => {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-xs text-slate-400">
+              <div className="h-full flex items-center justify-center text-xs text-slate-600 dark:text-slate-300">
                 No trend metrics recorded yet.
               </div>
             )}
@@ -446,7 +470,7 @@ export const AdminDashboard = () => {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <span className="text-xs text-slate-400">No status metrics.</span>
+              <span className="text-xs text-slate-600 dark:text-slate-300">No status metrics.</span>
             )}
           </div>
         </Card>
@@ -481,14 +505,14 @@ export const AdminDashboard = () => {
                     {dept.name}
                   </h4>
                 </div>
-                <span className="text-[10px] font-mono text-slate-400 font-semibold shrink-0">
+                <span className="text-[10px] font-mono text-slate-600 dark:text-slate-300 font-semibold shrink-0">
                   {dept.code}
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-2 py-2 text-center text-xs border-y border-slate-100 dark:border-slate-800 my-2">
                 <div>
-                  <span className="text-[10px] text-slate-400 block">Total</span>
+                  <span className="text-[10px] text-slate-600 dark:text-slate-300 block">Total</span>
                   <span className="font-bold text-slate-800 dark:text-slate-200">{dept.total}</span>
                 </div>
                 <div>
@@ -600,18 +624,18 @@ export const AdminDashboard = () => {
                         {item.trackingId}
                       </span>
                       <StatusBadge status={item.status} size="sm" />
-                      <span className="text-slate-400 text-[10px]">
+                      <span className="text-slate-500 dark:text-slate-400 text-[10px]">
                         {new Date(item.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
                     <p className="text-slate-700 dark:text-slate-300 font-medium truncate">
                       {lastEvent?.title || item.title}
                     </p>
-                    <p className="text-[10px] text-slate-400 truncate">
+                    <p className="text-[10px] text-slate-600 dark:text-slate-300 truncate">
                       {item.department?.name || 'Department'} • {item.assignedOfficer?.name || 'Queue'}
                     </p>
                   </div>
-                  <Eye className="w-4 h-4 text-slate-400 shrink-0" />
+                  <Eye className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
                 </div>
               );
             })}

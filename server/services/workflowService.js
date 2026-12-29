@@ -95,8 +95,9 @@ export const applyTransition = async (grievance, toStatus, actor, note = '', ext
   if (toStatus === 'Escalated') {
     grievance.sla = grievance.sla || {};
     grievance.sla.breached = true;
-    grievance.sla.escalationLevel = (grievance.sla.escalationLevel || 0) + 1;
-    grievance.sla.escalatedAt = new Date();
+    grievance.sla.escalationLevel =
+      extraData.escalationLevel ?? Math.max(1, grievance.sla.escalationLevel || 0);
+    grievance.sla.escalatedAt = grievance.sla.escalatedAt || new Date();
   }
 
   // 5. Append Timeline Entry

@@ -34,6 +34,19 @@ export const errorHandler = (err, req, res, next) => {
     error = new ApiError(401, 'Authentication token expired');
   }
 
+  // Multer file upload errors
+  if (err.name === 'MulterError') {
+    let message = err.message || 'File upload error';
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'File size exceeds the maximum allowed limit (5MB per image).';
+    } else if (err.code === 'LIMIT_FILE_COUNT') {
+      message = 'Too many files uploaded. Please reduce the number of attachments.';
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      message = 'Unexpected file field in upload request.';
+    }
+    error = new ApiError(400, message);
+  }
+
   const statusCode = error.statusCode || 500;
   const message = error.message || 'Internal Server Error';
 

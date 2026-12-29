@@ -13,6 +13,15 @@ const getDeptIdStr = (val) => {
   return val.toString();
 };
 
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const PRIORITY_RANK = {
+  Critical: 1,
+  High: 2,
+  Medium: 3,
+  Low: 4,
+};
+
 /**
  * GET /api/officer/grievances
  * Fetch grievances with scope ("mine" | "department"), search, filters, sort & pagination
@@ -69,34 +78,47 @@ export const getOfficerGrievances = async (req, res, next) => {
       query.category = category;
     }
 
-    // 3. Search (trackingId exact or regex on title/desc)
+    // 3. Search (trackingId exact or escaped regex on title/desc)
     if (search && search.trim()) {
       const term = search.trim();
-      const regex = new RegExp(term, 'i');
+      const regex = new RegExp(escapeRegex(term), 'i');
       query.$or = [{ trackingId: term.toUpperCase() }, { title: regex }, { description: regex }];
     }
 
-    // 4. Sorting
-    let sortQuery = { createdAt: -1 };
-    if (sort === 'oldest') {
-      sortQuery = { createdAt: 1 };
-    } else if (sort === 'priority') {
-      // In JS sort after retrieval or standard sort
-      sortQuery = { priority: 1, createdAt: -1 };
-    } else if (sort === 'sla' || sort === 'dueSoon') {
-      sortQuery = { 'sla.dueAt': 1 };
-    }
+    // 4. Sorting & Pagination
+    const total = await Grievance.countDocuments(query);
+    let grievances;
 
-    const [total, grievances] = await Promise.all([
-      Grievance.countDocuments(query),
-      Grievance.find(query)
+    if (sort === 'priority') {
+      const candidates = await Grievance.find(query).select('_id priority createdAt').lean();
+      candidates.sort((a, b) => {
+        const rankDiff = (PRIORITY_RANK[a.priority] || 99) - (PRIORITY_RANK[b.priority] || 99);
+        if (rankDiff !== 0) return rankDiff;
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      });
+      const pageIds = candidates.slice(skip, skip + limitNum).map((doc) => doc._id);
+      const docs = await Grievance.find({ _id: { $in: pageIds } })
+        .populate('citizen', 'name email phone ward')
+        .populate('department', 'name code color icon')
+        .populate('assignedOfficer', 'name email phone designation ward');
+      const docMap = new Map(docs.map((d) => [d._id.toString(), d]));
+      grievances = pageIds.map((id) => docMap.get(id.toString())).filter(Boolean);
+    } else {
+      let sortQuery = { createdAt: -1 };
+      if (sort === 'oldest') {
+        sortQuery = { createdAt: 1 };
+      } else if (sort === 'sla' || sort === 'dueSoon') {
+        sortQuery = { 'sla.dueAt': 1 };
+      }
+
+      grievances = await Grievance.find(query)
         .sort(sortQuery)
         .skip(skip)
         .limit(limitNum)
         .populate('citizen', 'name email phone ward')
         .populate('department', 'name code color icon')
-        .populate('assignedOfficer', 'name email phone designation ward'),
-    ]);
+        .populate('assignedOfficer', 'name email phone designation ward');
+    }
 
     res.json({
       success: true,
@@ -201,15 +223,13 @@ export const getOfficerStats = async (req, res, next) => {
       'resolution.resolvedAt': { $exists: true, $ne: null },
     }).select('createdAt resolution.resolvedAt');
 
-    let averageResolutionHours = 0;
+    let averageResolutionHours = null;
     if (resolvedGrievances.length > 0) {
       const totalHours = resolvedGrievances.reduce((acc, g) => {
         const diffMs = new Date(g.resolution.resolvedAt) - new Date(g.createdAt);
         return acc + Math.max(0, diffMs / (1000 * 60 * 60));
       }, 0);
       averageResolutionHours = Math.round(totalHours / resolvedGrievances.length);
-    } else {
-      averageResolutionHours = 32; // PBL default benchmark
     }
 
     // 6. Department Officer Workload Comparison
@@ -242,29 +262,46 @@ export const getOfficerStats = async (req, res, next) => {
       );
     }
 
-    // 7. Last 30-Day Activity Trend (Daily intake vs resolved)
-    const recentActivityGrievances = await Grievance.find({
-      ...baseDeptQuery,
-      createdAt: { $gte: thirtyDaysAgo },
-    }).select('createdAt status');
+    // 7. Last 30-Day Activity Trend (Actual lodged vs resolved counts)
+    const [recentActivityGrievances, recentResolvedGrievances] = await Promise.all([
+      Grievance.find({
+        ...baseDeptQuery,
+        createdAt: { $gte: thirtyDaysAgo },
+      }).select('createdAt'),
+      Grievance.find({
+        ...baseDeptQuery,
+        status: { $in: ['Resolved', 'Closed'] },
+        $or: [
+          { 'resolution.resolvedAt': { $gte: thirtyDaysAgo } },
+          { 'resolution.resolvedAt': { $exists: false }, updatedAt: { $gte: thirtyDaysAgo } },
+          { 'resolution.resolvedAt': null, updatedAt: { $gte: thirtyDaysAgo } },
+        ],
+      }).select('resolution.resolvedAt updatedAt'),
+    ]);
 
-    // Bucket into 7-day or interval groups for smooth Recharts chart
+    // Bucket into 3-day intervals across the last 30 days
     const trend30Days = [];
     for (let i = 29; i >= 0; i -= 3) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      const dayStart = new Date(d.setHours(0, 0, 0, 0));
-      const dayEnd = new Date(d.setHours(23, 59, 59, 999));
+      const windowEnd = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+      const windowStart = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 2, 0, 0, 0, 0);
 
-      const lodged = recentActivityGrievances.filter(
-        (g) => new Date(g.createdAt) >= dayStart && new Date(g.createdAt) <= dayEnd
-      ).length;
+      const lodged = recentActivityGrievances.filter((g) => {
+        const ts = new Date(g.createdAt);
+        return ts >= windowStart && ts <= windowEnd;
+      }).length;
+
+      const resolved = recentResolvedGrievances.filter((g) => {
+        const ts = new Date(g.resolution?.resolvedAt || g.updatedAt);
+        return ts >= windowStart && ts <= windowEnd;
+      }).length;
 
       trend30Days.push({
         date: label,
         lodged,
-        resolved: Math.floor(lodged * 0.85),
+        resolved,
       });
     }
 
@@ -274,12 +311,10 @@ export const getOfficerStats = async (req, res, next) => {
       'feedback.rating': { $exists: true, $ne: null, $gt: 0 },
     }).select('feedback.rating');
 
-    let averageSatisfactionRating = 0;
+    let averageSatisfactionRating = null;
     if (feedbackRecords.length > 0) {
       const sum = feedbackRecords.reduce((acc, g) => acc + (g.feedback?.rating || 0), 0);
       averageSatisfactionRating = Number((sum / feedbackRecords.length).toFixed(1));
-    } else {
-      averageSatisfactionRating = 4.6;
     }
 
     res.json({
@@ -485,7 +520,7 @@ export const reassignOfficer = async (req, res, next) => {
 
 /**
  * PATCH /api/officer/grievances/:id/category
- * Correct category and department (Prompt 5 will use this as AI override signal)
+ * Correct category and department (marks AI analysis as overridden)
  */
 export const correctGrievanceCategory = async (req, res, next) => {
   try {
@@ -501,6 +536,7 @@ export const correctGrievanceCategory = async (req, res, next) => {
       throw ApiError.notFound('Grievance not found');
     }
 
+    const prevDeptId = grievance.department?.toString();
     const prevCategory = grievance.category;
     grievance.category = category.trim();
     grievance.categorySource = 'officer';

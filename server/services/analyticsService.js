@@ -88,7 +88,7 @@ export const getAdminOverviewStats = async () => {
     Department.find({ isActive: true }).select('name code color icon'),
   ]);
 
-  // Compute average resolution time from resolved records
+  // Compute average resolution time & SLA compliance from resolved + overdue records
   const resolutionAgg = await Grievance.aggregate([
     {
       $match: {
@@ -107,9 +107,14 @@ export const getAdminOverviewStats = async () => {
         compliant: {
           $cond: [
             {
-              $or: [
-                { $eq: ['$sla.breached', false] },
-                { $lte: ['$resolution.resolvedAt', '$sla.dueAt'] },
+              $and: [
+                { $ne: ['$sla.breached', true] },
+                {
+                  $or: [
+                    { $eq: [{ $ifNull: ['$sla.dueAt', null] }, null] },
+                    { $lte: ['$resolution.resolvedAt', '$sla.dueAt'] },
+                  ],
+                },
               ],
             },
             1,
@@ -128,11 +133,21 @@ export const getAdminOverviewStats = async () => {
     },
   ]);
 
-  const avgHours = resolutionAgg.length > 0 && resolutionAgg[0].avgHours ? Number(resolutionAgg[0].avgHours.toFixed(1)) : 28.5;
-  const avgDays = Number((avgHours / 24).toFixed(1));
-  const slaCompliance = resolutionAgg.length > 0 && resolutionAgg[0].totalResolved > 0
-    ? Number(((resolutionAgg[0].compliantCount / resolutionAgg[0].totalResolved) * 100).toFixed(1))
-    : 92.4;
+  const avgHours =
+    resolutionAgg.length > 0 && resolutionAgg[0].avgHours != null
+      ? Number(resolutionAgg[0].avgHours.toFixed(1))
+      : null;
+  const avgDays = avgHours != null ? Number((avgHours / 24).toFixed(1)) : null;
+
+  // Include active overdue/breached grievances in the denominator so SLA compliance
+  // stays consistent with Escalations & Overdue counts instead of reporting 100%.
+  const slaCompliantCount = resolutionAgg.length > 0 ? resolutionAgg[0].compliantCount : 0;
+  const resolvedWithSlaCount = resolutionAgg.length > 0 ? resolutionAgg[0].totalResolved : 0;
+  const slaEvaluatedCount = resolvedWithSlaCount + overdueCount;
+  const slaCompliance =
+    slaEvaluatedCount > 0
+      ? Number(((slaCompliantCount / slaEvaluatedCount) * 100).toFixed(1))
+      : null;
 
   const resolutionRate = totalGrievances > 0 ? Number(((resolvedGrievances / totalGrievances) * 100).toFixed(1)) : 0;
 
@@ -141,13 +156,17 @@ export const getAdminOverviewStats = async () => {
     { $match: { 'feedback.rating': { $exists: true, $ne: null, $gt: 0 } } },
     { $group: { _id: null, avgRating: { $avg: '$feedback.rating' }, totalRated: { $sum: 1 } } },
   ]);
-  const avgSatisfaction = ratingAgg.length > 0 && ratingAgg[0].avgRating ? Number(ratingAgg[0].avgRating.toFixed(1)) : 4.5;
+  const avgSatisfaction =
+    ratingAgg.length > 0 && ratingAgg[0].avgRating != null
+      ? Number(ratingAgg[0].avgRating.toFixed(1))
+      : null;
   const totalRated = ratingAgg.length > 0 ? ratingAgg[0].totalRated : 0;
 
   // AI metrics calculation
   const aiStats = aiMetrics[0] || { total: 0, withAi: 0, overridden: 0, aiSourced: 0 };
-  const aiTotal = aiStats.withAi || totalGrievances || 1;
-  const aiAutoRoutingRate = Number((((aiTotal - aiStats.overridden) / aiTotal) * 100).toFixed(1));
+  const aiTotal = aiStats.withAi || totalGrievances || 0;
+  const aiAutoRoutingRate =
+    aiTotal > 0 ? Number((((aiTotal - aiStats.overridden) / aiTotal) * 100).toFixed(1)) : null;
 
   // Top category this week
   const topCatAgg = await Grievance.aggregate([
@@ -157,7 +176,7 @@ export const getAdminOverviewStats = async () => {
     { $limit: 1 },
   ]);
 
-  const topCategoryThisWeek = topCatAgg.length > 0 ? topCatAgg[0]._id : 'Pothole';
+  const topCategoryThisWeek = topCatAgg.length > 0 ? topCatAgg[0]._id : null;
 
   // Department quick grid
   const deptBreakdown = await Promise.all(
@@ -197,6 +216,8 @@ export const getAdminOverviewStats = async () => {
       todayNew: todayNewCount,
       aiAutoRoutingRate,
       slaComplianceRate: slaCompliance,
+      slaCompliantCount,
+      slaEvaluatedCount,
       avgSatisfactionRating: avgSatisfaction,
       totalRated,
     },
@@ -439,9 +460,15 @@ export const getAdminAnalyticsData = async (range = '30d') => {
         isCompliant: {
           $cond: [
             {
-              $or: [
-                { $eq: ['$sla.breached', false] },
-                { $lte: ['$resolution.resolvedAt', '$sla.dueAt'] },
+              $and: [
+                { $ne: ['$sla.breached', true] },
+                {
+                  $or: [
+                    { $eq: [{ $ifNull: ['$sla.dueAt', null] }, null] },
+                    { $eq: [{ $ifNull: ['$resolution.resolvedAt', null] }, null] },
+                    { $lte: ['$resolution.resolvedAt', '$sla.dueAt'] },
+                  ],
+                },
               ],
             },
             1,
@@ -553,9 +580,9 @@ export const getAdminAnalyticsData = async (range = '30d') => {
     aiRouted: 0,
   };
 
-  const totalAnalyzed = aiData.aiAnalyzed || 1;
+  const totalAnalyzed = aiData.aiAnalyzed || 0;
   const acceptedCount = Math.max(0, totalAnalyzed - aiData.overridden);
-  const accuracyRate = Number(((acceptedCount / totalAnalyzed) * 100).toFixed(1));
+  const accuracyRate = totalAnalyzed > 0 ? Number(((acceptedCount / totalAnalyzed) * 100).toFixed(1)) : null;
 
   // 10. Department Leaderboard
   // Combines resolution rate, avg time, SLA adherence, and feedback ratings (tolerates missing feedback)
@@ -582,9 +609,15 @@ export const getAdminAnalyticsData = async (range = '30d') => {
               compliant: {
                 $cond: [
                   {
-                    $or: [
-                      { $eq: ['$sla.breached', false] },
-                      { $lte: ['$resolution.resolvedAt', '$sla.dueAt'] },
+                    $and: [
+                      { $ne: ['$sla.breached', true] },
+                      {
+                        $or: [
+                          { $eq: [{ $ifNull: ['$sla.dueAt', null] }, null] },
+                          { $eq: [{ $ifNull: ['$resolution.resolvedAt', null] }, null] },
+                          { $lte: ['$resolution.resolvedAt', '$sla.dueAt'] },
+                        ],
+                      },
                     ],
                   },
                   1,
@@ -600,7 +633,7 @@ export const getAdminAnalyticsData = async (range = '30d') => {
                       1000 * 60 * 60,
                     ],
                   },
-                  30,
+                  null,
                 ],
               },
             },
@@ -633,15 +666,35 @@ export const getAdminAnalyticsData = async (range = '30d') => {
       ]);
 
       const resolvedRate = total > 0 ? Number(((resolved / total) * 100).toFixed(1)) : 0;
-      const avgHours = slaRecords.length > 0 && slaRecords[0].avgHours ? Number(slaRecords[0].avgHours.toFixed(1)) : 24.0;
-      const slaRate = resolved > 0 && slaRecords.length > 0
-        ? Number(((slaRecords[0].compliantCount / resolved) * 100).toFixed(1))
-        : 90.0;
-      const avgRating = feedbackAgg.length > 0 && feedbackAgg[0].avgRating ? Number(feedbackAgg[0].avgRating.toFixed(1)) : 4.6;
+      const avgHours =
+        slaRecords.length > 0 && slaRecords[0].avgHours != null
+          ? Number(slaRecords[0].avgHours.toFixed(1))
+          : null;
+      const slaRate =
+        resolved > 0 && slaRecords.length > 0
+          ? Number(((slaRecords[0].compliantCount / resolved) * 100).toFixed(1))
+          : null;
+      const avgRating =
+        feedbackAgg.length > 0 && feedbackAgg[0].avgRating != null
+          ? Number(feedbackAgg[0].avgRating.toFixed(1))
+          : null;
       const ratingCount = feedbackAgg.length > 0 ? feedbackAgg[0].ratingCount : 0;
 
-      // Composite performance index score (0-100)
-      const score = Math.min(100, Math.round(0.4 * resolvedRate + 0.4 * slaRate + 0.2 * (avgRating * 20)));
+      // Composite performance index score (0-100) weighted across available metrics
+      let score = 0;
+      if (total > 0) {
+        let weightedSum = 0.4 * resolvedRate;
+        let weightTotal = 0.4;
+        if (slaRate != null) {
+          weightedSum += 0.4 * slaRate;
+          weightTotal += 0.4;
+        }
+        if (avgRating != null) {
+          weightedSum += 0.2 * (avgRating * 20);
+          weightTotal += 0.2;
+        }
+        score = Math.min(100, Math.round(weightedSum / weightTotal));
+      }
 
       return {
         _id: dept._id,

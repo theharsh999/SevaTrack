@@ -223,28 +223,43 @@ export const getMyGrievances = asyncHandler(async (req, res) => {
     ];
   }
 
-  // Sort configuration
-  let sortOption = { createdAt: -1 };
-  if (sort === 'oldest') {
-    sortOption = { createdAt: 1 };
-  } else if (sort === 'priority') {
-    sortOption = { priority: 1, createdAt: -1 };
-  }
-
+  // Sort configuration & Pagination
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10) || 10));
   const skip = (pageNum - 1) * limitNum;
 
-  const [grievances, total] = await Promise.all([
-    Grievance.find(query)
+  const total = await Grievance.countDocuments(query);
+  let grievances;
+
+  if (sort === 'priority') {
+    const PRIORITY_RANK = { Critical: 1, High: 2, Medium: 3, Low: 4 };
+    const candidates = await Grievance.find(query).select('_id priority createdAt').lean();
+    candidates.sort((a, b) => {
+      const rankDiff = (PRIORITY_RANK[a.priority] || 99) - (PRIORITY_RANK[b.priority] || 99);
+      if (rankDiff !== 0) return rankDiff;
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+    const pageIds = candidates.slice(skip, skip + limitNum).map((doc) => doc._id);
+    const docs = await Grievance.find({ _id: { $in: pageIds } })
+      .populate('department', 'name code icon color')
+      .populate('assignedOfficer', 'name designation email avatar')
+      .lean();
+    const docMap = new Map(docs.map((d) => [d._id.toString(), d]));
+    grievances = pageIds.map((id) => docMap.get(id.toString())).filter(Boolean);
+  } else {
+    let sortOption = { createdAt: -1 };
+    if (sort === 'oldest') {
+      sortOption = { createdAt: 1 };
+    }
+
+    grievances = await Grievance.find(query)
       .populate('department', 'name code icon color')
       .populate('assignedOfficer', 'name designation email avatar')
       .sort(sortOption)
       .skip(skip)
       .limit(limitNum)
-      .lean(),
-    Grievance.countDocuments(query),
-  ]);
+      .lean();
+  }
 
   // Strip internal timeline and remarks for citizen view
   const sanitized = grievances.map((g) => ({
@@ -290,16 +305,21 @@ export const getGrievanceById = asyncHandler(async (req, res) => {
     throw new ApiError(404, 'Grievance ticket not found.');
   }
 
-  // Authorization check
-  const isOwner = req.user.role === ROLES.CITIZEN && (
-    grievance.citizen?._id?.toString() === req.user._id.toString() ||
-    grievance.citizen?.toString() === req.user._id.toString()
-  );
-  const isAdmin = req.user.role === ROLES.ADMIN;
-  const isOfficer = req.user.role === ROLES.OFFICER;
-  const isCitizen = req.user.role === ROLES.CITIZEN;
+  // Authorization check:
+  // - Citizens can only view their own tickets
+  // - Officers can only view tickets belonging to their own department
+  // - Admins can view all tickets
+  const userId = req.user._id.toString();
+  const citizenId = grievance.citizen?._id?.toString() || grievance.citizen?.toString();
+  const grievanceDeptId = grievance.department?._id?.toString() || grievance.department?.toString();
+  const officerDeptId = req.user.department?._id?.toString() || req.user.department?.toString();
 
-  if (!isOwner && !isAdmin && !isOfficer && !isCitizen) {
+  const isOwner = req.user.role === ROLES.CITIZEN && citizenId === userId;
+  const isAdmin = req.user.role === ROLES.ADMIN;
+  const isOfficerInDept =
+    req.user.role === ROLES.OFFICER && Boolean(officerDeptId) && grievanceDeptId === officerDeptId;
+
+  if (!isOwner && !isAdmin && !isOfficerInDept) {
     throw new ApiError(403, 'You are not authorized to access this grievance ticket.');
   }
 

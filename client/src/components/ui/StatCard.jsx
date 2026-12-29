@@ -17,6 +17,16 @@ export const StatCard = ({
       text: 'text-brand-600 dark:text-brand-400',
       border: 'border-brand-200 dark:border-brand-900/60',
     },
+    blue: {
+      bg: 'bg-sky-50 dark:bg-sky-950/50',
+      text: 'text-sky-600 dark:text-sky-400',
+      border: 'border-sky-200 dark:border-sky-900/60',
+    },
+    purple: {
+      bg: 'bg-purple-50 dark:bg-purple-950/50',
+      text: 'text-purple-600 dark:text-purple-400',
+      border: 'border-purple-200 dark:border-purple-900/60',
+    },
     teal: {
       bg: 'bg-teal-50 dark:bg-teal-950/50',
       text: 'text-teal-600 dark:text-teal-400',
@@ -42,25 +52,28 @@ export const StatCard = ({
   const selectedColor = colorStyles[color] || colorStyles.brand;
 
   return (
-    <Card hover className={`p-5 ${className}`}>
-      <div className="flex items-start justify-between">
-        <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+    <Card hover className={`p-5 h-full min-h-[124px] flex flex-col justify-between ${className}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1.5 min-w-0 flex-1">
+          <p
+            className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 whitespace-nowrap truncate"
+            title={title}
+          >
             {title}
           </p>
-          <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">
+          <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight leading-none">
             {value}
           </div>
           {subtitle && (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug pt-0.5">
               {subtitle}
             </p>
           )}
         </div>
 
         {Icon && (
-          <div className={`p-3 rounded-xl border ${selectedColor.bg} ${selectedColor.text} ${selectedColor.border} shadow-sm shrink-0`}>
-            <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+          <div className={`p-2.5 rounded-xl border ${selectedColor.bg} ${selectedColor.text} ${selectedColor.border} shadow-sm shrink-0`}>
+            <Icon className="w-5 h-5" />
           </div>
         )}
       </div>
@@ -68,24 +81,24 @@ export const StatCard = ({
       {trend && (
         <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 text-xs">
           {trend.direction === 'up' && (
-            <span className="flex items-center text-emerald-600 dark:text-emerald-400 font-semibold">
+            <span className="flex items-center text-emerald-700 dark:text-emerald-400 font-semibold">
               <TrendingUp className="w-3.5 h-3.5 mr-0.5" />
               {trend.value}
             </span>
           )}
           {trend.direction === 'down' && (
-            <span className="flex items-center text-rose-600 dark:text-rose-400 font-semibold">
+            <span className="flex items-center text-rose-700 dark:text-rose-400 font-semibold">
               <TrendingDown className="w-3.5 h-3.5 mr-0.5" />
               {trend.value}
             </span>
           )}
           {trend.direction === 'neutral' && (
-            <span className="flex items-center text-slate-500 dark:text-slate-400 font-medium">
+            <span className="flex items-center text-slate-600 dark:text-slate-300 font-medium">
               <Minus className="w-3.5 h-3.5 mr-0.5" />
               {trend.value}
             </span>
           )}
-          <span className="text-slate-400 dark:text-slate-500">
+          <span className="text-slate-500 dark:text-slate-400">
             {trend.label}
           </span>
         </div>

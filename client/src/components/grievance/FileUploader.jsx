@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { UploadCloud, X, Image as ImageIcon, AlertCircle } from 'lucide-react';
 import Button from '../ui/Button';
 
@@ -12,6 +12,15 @@ export const FileUploader = ({
   const fileInputRef = useRef(null);
   const [dragActive, setDragActive] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [previewUrls, setPreviewUrls] = useState([]);
+
+  useEffect(() => {
+    const urls = files.map((file) => URL.createObjectURL(file));
+    setPreviewUrls(urls);
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [files]);
 
   const handleDrag = (e) => {
     e.preventDefault();
@@ -129,11 +138,11 @@ export const FileUploader = ({
       {files.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {files.map((file, idx) => {
-            const previewUrl = URL.createObjectURL(file);
+            const previewUrl = previewUrls[idx];
 
             return (
               <div
-                key={idx}
+                key={`${file.name}-${file.size}-${idx}`}
                 className="relative group rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white dark:bg-slate-800 p-1.5 shadow-sm"
               >
                 <div className="aspect-video w-full rounded-lg overflow-hidden bg-slate-100 dark:bg-slate-900 relative">

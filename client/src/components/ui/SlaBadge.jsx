@@ -33,7 +33,7 @@ export const SlaBadge = ({
 
   if (!dueAt) {
     return (
-      <span className={`text-[11px] text-slate-400 font-mono ${className}`}>
+      <span className={`text-[11px] text-slate-600 dark:text-slate-300 font-mono ${className}`}>
         No SLA Target
       </span>
     );
@@ -59,8 +59,8 @@ export const SlaBadge = ({
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
             met
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800'
-              : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800'
+              ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+              : 'bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
           }`}
         >
           {met ? (
@@ -95,7 +95,7 @@ export const SlaBadge = ({
     return (
       <div className={`inline-flex flex-col gap-1 ${className}`}>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800 animate-pulse">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800 animate-pulse">
             <AlertTriangle className="w-3 h-3 text-rose-600 dark:text-rose-400" />
             <span>Breached • {timeLabel}</span>
           </span>
@@ -131,7 +131,7 @@ export const SlaBadge = ({
   if (percentElapsed >= 75) {
     return (
       <div className={`inline-flex flex-col gap-1 ${className}`}>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
           <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
           <span>At Risk • {countdownLabel}</span>
         </span>
@@ -150,7 +150,7 @@ export const SlaBadge = ({
   // On Track (<75% window elapsed)
   return (
     <div className={`inline-flex flex-col gap-1 ${className}`}>
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
         <Clock className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
         <span>On Track • {countdownLabel}</span>
       </span>

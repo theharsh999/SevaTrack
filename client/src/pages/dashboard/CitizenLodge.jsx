@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { DEPARTMENTS, PRIORITIES } from '../../utils/constants';
+import { DEPARTMENTS, PRIORITIES, SLA_HOURS } from '../../utils/constants';
 import grievanceService from '../../services/grievanceService';
 import aiService from '../../services/aiService';
 import PageHeader from '../../components/ui/PageHeader';
@@ -290,7 +290,12 @@ export const CitizenLodge = () => {
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60">
               <span className="text-[10px] text-slate-400">SLA Resolution Window</span>
               <p className="font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
-                48 Hours (High Priority)
+                {(() => {
+                  const priority = createdGrievance.priority || 'Medium';
+                  const hours =
+                    createdGrievance.sla?.targetHours ?? SLA_HOURS[priority] ?? 96;
+                  return `${hours} Hours (${priority} Priority)`;
+                })()}
               </p>
             </div>
           </div>

@@ -972,7 +972,7 @@ export const GrievanceWorkbench = () => {
       >
         <div className="space-y-4 text-xs">
           <p className="text-slate-500">
-            If the citizen selected the wrong category, adjust it here. This updates the dataset and feeds the AI model retraining loop in Prompt 5.
+            If the citizen selected the wrong category, adjust it here. This records a human override on the AI classification log.
           </p>
 
           <div>

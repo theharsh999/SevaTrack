@@ -162,7 +162,7 @@ export const NotificationsPage = () => {
       <PageHeader
         title="Notifications & Alerts"
         subtitle="Real-time alerts on ticket transitions, officer dispatches, and SLA escalation events."
-        action={
+        actions={
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -245,13 +245,8 @@ export const NotificationsPage = () => {
                 ? "You're all caught up! Switch to 'All Alerts' to review historical updates."
                 : 'Activity logs, officer assignments, and SLA triggers will be listed here.'
             }
-            action={
-              onlyUnread ? (
-                <Button variant="outline" size="sm" onClick={() => setOnlyUnread(false)}>
-                  Show all notifications
-                </Button>
-              ) : null
-            }
+            actionLabel={onlyUnread ? 'Show all notifications' : undefined}
+            onAction={onlyUnread ? () => setOnlyUnread(false) : undefined}
           />
         </Card>
       ) : (

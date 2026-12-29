@@ -26,7 +26,7 @@ export const ALLOWED_TRANSITIONS = {
   'Submitted': ['AI Classified', 'Assigned', 'Escalated'],
   'AI Classified': ['Assigned', 'Escalated'],
   'Assigned': ['In Progress', 'Escalated'],
-  'In Progress': ['Awaiting Verification', 'Escalated'],
+  'In Progress': ['Awaiting Verification', 'Resolved', 'Escalated'],
   'Awaiting Verification': ['Resolved', 'In Progress', 'Escalated'],
   'Resolved': ['Closed', 'In Progress'],
   'Closed': [],

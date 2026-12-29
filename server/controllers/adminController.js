@@ -60,16 +60,19 @@ export const getAllGrievances = asyncHandler(async (req, res) => {
   const skip = (pageNum - 1) * limitNum;
 
   const query = {};
+  const andConditions = [];
 
   // Search filter across Tracking ID, Title, Description
   if (search && search.trim()) {
     const s = search.trim();
-    query.$or = [
-      { trackingId: { $regex: s, $options: 'i' } },
-      { title: { $regex: s, $options: 'i' } },
-      { description: { $regex: s, $options: 'i' } },
-      { category: { $regex: s, $options: 'i' } },
-    ];
+    andConditions.push({
+      $or: [
+        { trackingId: { $regex: s, $options: 'i' } },
+        { title: { $regex: s, $options: 'i' } },
+        { description: { $regex: s, $options: 'i' } },
+        { category: { $regex: s, $options: 'i' } },
+      ],
+    });
   }
 
   // Department filter
@@ -94,14 +97,18 @@ export const getAllGrievances = asyncHandler(async (req, res) => {
 
   // Escalated filter
   if (escalated === 'true') {
-    query.$or = [{ status: 'Escalated' }, { 'sla.escalationLevel': { $gt: 0 } }];
+    andConditions.push({
+      $or: [{ status: 'Escalated' }, { 'sla.escalationLevel': { $gt: 0 } }],
+    });
   }
 
   // Overdue filter
   if (overdue === 'true') {
     const now = new Date();
-    query.status = { $in: OPEN_STATUSES };
-    query.$or = [{ 'sla.breached': true }, { 'sla.dueAt': { $lt: now } }];
+    andConditions.push({ status: { $in: OPEN_STATUSES } });
+    andConditions.push({
+      $or: [{ 'sla.breached': true }, { 'sla.dueAt': { $lt: now } }],
+    });
   }
 
   // Date range filter (7d, 30d, 90d)
@@ -110,26 +117,45 @@ export const getAllGrievances = asyncHandler(async (req, res) => {
     query.createdAt = { $gte: new Date(Date.now() - days * 24 * 60 * 60 * 1000) };
   }
 
-  // Sorting
-  let sortQuery = { createdAt: -1 };
-  if (sort === 'oldest') {
-    sortQuery = { createdAt: 1 };
-  } else if (sort === 'priority') {
-    sortQuery = { priority: 1, createdAt: -1 };
-  } else if (sort === 'sla') {
-    sortQuery = { 'sla.dueAt': 1 };
+  if (andConditions.length > 0) {
+    query.$and = andConditions;
   }
 
-  const [total, grievances] = await Promise.all([
-    Grievance.countDocuments(query),
-    Grievance.find(query)
+  // Sorting & Pagination
+  const total = await Grievance.countDocuments(query);
+  let grievances;
+
+  if (sort === 'priority') {
+    const PRIORITY_RANK = { Critical: 1, High: 2, Medium: 3, Low: 4 };
+    const candidates = await Grievance.find(query).select('_id priority createdAt').lean();
+    candidates.sort((a, b) => {
+      const rankDiff = (PRIORITY_RANK[a.priority] || 99) - (PRIORITY_RANK[b.priority] || 99);
+      if (rankDiff !== 0) return rankDiff;
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+    const pageIds = candidates.slice(skip, skip + limitNum).map((doc) => doc._id);
+    const docs = await Grievance.find({ _id: { $in: pageIds } })
+      .populate('department', 'name code color icon')
+      .populate('citizen', 'name email phone avatar')
+      .populate('assignedOfficer', 'name designation phone email avatar');
+    const docMap = new Map(docs.map((d) => [d._id.toString(), d]));
+    grievances = pageIds.map((id) => docMap.get(id.toString())).filter(Boolean);
+  } else {
+    let sortQuery = { createdAt: -1 };
+    if (sort === 'oldest') {
+      sortQuery = { createdAt: 1 };
+    } else if (sort === 'sla') {
+      sortQuery = { 'sla.dueAt': 1 };
+    }
+
+    grievances = await Grievance.find(query)
       .sort(sortQuery)
       .skip(skip)
       .limit(limitNum)
       .populate('department', 'name code color icon')
       .populate('citizen', 'name email phone avatar')
-      .populate('assignedOfficer', 'name designation phone email avatar'),
-  ]);
+      .populate('assignedOfficer', 'name designation phone email avatar');
+  }
 
   return apiResponse(res, 200, 'Grievances retrieved successfully', {
     grievances,

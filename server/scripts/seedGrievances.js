@@ -1284,7 +1284,7 @@ const seedGrievances = async () => {
     );
 
     console.log(`\n======================================================`);
-    console.log(`🎉 Grievance seeding complete! Platform ready for Prompt 4`);
+    console.log(`🎉 Grievance seeding complete!`);
     console.log(`======================================================\n`);
 
     await mongoose.disconnect();

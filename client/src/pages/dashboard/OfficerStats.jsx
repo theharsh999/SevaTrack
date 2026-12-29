@@ -136,14 +136,14 @@ export const OfficerStats = () => {
         <StatCard
           icon={Clock}
           title="Avg Redressal Speed"
-          value={`${stats?.averageResolutionHours ?? 32}h`}
+          value={stats?.averageResolutionHours != null ? `${stats.averageResolutionHours}h` : '—'}
           subtitle="From lodge to closure"
           color="blue"
         />
         <StatCard
           icon={Star}
           title="Citizen Rating"
-          value={`${stats?.averageSatisfactionRating ? Number(stats.averageSatisfactionRating).toFixed(1) : '4.6'}★`}
+          value={stats?.averageSatisfactionRating != null ? `${Number(stats.averageSatisfactionRating).toFixed(1)}★` : '—'}
           subtitle={`${stats?.feedbackCount ?? 0} citizen reviews`}
           color="amber"
         />

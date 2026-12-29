@@ -109,7 +109,7 @@ export const CitizenGrievances = () => {
         }
       />
 
-      {/* Quick Filter Tabs (Prompt 7) */}
+      {/* Quick Filter Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
         {[
           { id: 'all', label: 'All Complaints' },

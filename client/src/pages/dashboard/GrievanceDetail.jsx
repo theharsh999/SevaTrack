@@ -160,6 +160,13 @@ export const GrievanceDetail = () => {
     );
   }
 
+  const backLink =
+    user?.role === 'admin'
+      ? '/dashboard/admin/grievances'
+      : user?.role === 'officer'
+      ? '/dashboard/officer/assigned'
+      : '/dashboard/citizen/grievances';
+
   if (error || !grievance) {
     return (
       <div className="py-12">
@@ -170,9 +177,9 @@ export const GrievanceDetail = () => {
           retryLabel="Reload Ticket"
         />
         <div className="text-center mt-4">
-          <Link to="/dashboard/citizen/grievances">
+          <Link to={backLink}>
             <Button variant="outline" size="sm" leftIcon={<ArrowLeft className="w-4 h-4" />}>
-              Back to My Grievances
+              Back to All Complaints
             </Button>
           </Link>
         </div>
@@ -187,7 +194,7 @@ export const GrievanceDetail = () => {
       {/* Top Navigation & Status Banner */}
       <div>
         <Link
-          to="/dashboard/citizen/grievances"
+          to={backLink}
           className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-brand-600 dark:hover:text-brand-400 font-semibold mb-3"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -389,7 +396,7 @@ export const GrievanceDetail = () => {
               )}
             </Card>
           ) : (
-            /* PROMPT 7 PLACEHOLDER: Field Resolution Proof */
+            /* Awaiting Field Resolution Proof */
             <div className="p-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/40 text-xs text-slate-500 flex items-start gap-3">
               <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <FileCheck2 className="w-4 h-4" />

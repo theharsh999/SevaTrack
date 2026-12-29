@@ -49,7 +49,7 @@ export const ROLE_NAV_CONFIG = {
     badgeVariant: 'warning',
     items: [
       { label: 'Dashboard', path: '/dashboard/officer', icon: LayoutDashboard },
-      { label: 'Assigned Grievances', path: '/dashboard/officer/assigned', icon: CheckSquare, badge: '5' },
+      { label: 'Assigned Grievances', path: '/dashboard/officer/assigned', icon: CheckSquare },
       { label: 'Department Stats', path: '/dashboard/officer/stats', icon: BarChart3 },
       { label: 'Notifications', path: '/dashboard/officer/notifications', icon: Bell },
     ]
@@ -135,7 +135,7 @@ export const DashboardLayout = () => {
                 <span className="font-bold text-base text-slate-900 dark:text-white truncate font-display">
                   Seva<span className="text-brand-600 dark:text-brand-400">Track</span>
                 </span>
-                <span className="text-[10px] text-slate-400 truncate">
+                <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                   {roleConfig.title}
                 </span>
               </div>
@@ -152,7 +152,7 @@ export const DashboardLayout = () => {
         </div>
 
         {/* Prototype Role Switcher Badge */}
-        {!sidebarCollapsed && (
+        {!sidebarCollapsed && user?.role === 'admin' && (
           <div className="p-3 mx-3 my-3 bg-slate-50 dark:bg-slate-850 dark:bg-slate-800/40 rounded-xl border border-slate-200/70 dark:border-slate-800">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
@@ -291,7 +291,7 @@ export const DashboardLayout = () => {
             </div>
           </div>
 
-          {/* Right section: theme toggle, notification bell PLACEHOLDER, user menu PLACEHOLDER */}
+          {/* Right section: theme toggle, notification bell, user menu */}
           <div className="flex items-center gap-3">
             {/* Theme Toggle */}
             <button
@@ -307,7 +307,7 @@ export const DashboardLayout = () => {
             {/* Live Notification Bell */}
             <NotificationBell />
 
-            {/* User Menu PLACEHOLDER */}
+            {/* User Menu */}
             <div className="relative">
               <button
                 type="button"
@@ -326,7 +326,7 @@ export const DashboardLayout = () => {
                 </div>
               </button>
 
-              {/* User Dropdown Menu PLACEHOLDER */}
+              {/* User Dropdown Menu */}
               {userMenuOpen && (
                 <div
                   className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 animate-slide-up"

@@ -186,7 +186,9 @@ export const Track = () => {
               <div>
                 <span className="text-slate-400">Department</span>
                 <p className="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
-                  {grievance.department?.name || 'Municipal Department'}
+                  {(typeof grievance.department === 'string'
+                    ? grievance.department
+                    : grievance.department?.name) || 'Municipal Department'}
                 </p>
               </div>
               <div>
