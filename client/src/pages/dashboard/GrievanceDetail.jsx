@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import grievanceService from '../../services/grievanceService';
+import { BACKEND_ORIGIN } from '../../services/api';
 import PageHeader from '../../components/ui/PageHeader';
 import Card, { CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -187,7 +188,7 @@ export const GrievanceDetail = () => {
     );
   }
 
-  const backendBase = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace('/api', '') : 'http://localhost:5010';
+  const backendBase = BACKEND_ORIGIN;
 
   return (
     <div className="space-y-6">

@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext';
 import grievanceService from '../../services/grievanceService';
 import officerService from '../../services/officerService';
 import aiService from '../../services/aiService';
+import { BACKEND_ORIGIN } from '../../services/api';
 import { ALLOWED_TRANSITIONS, DEPARTMENTS } from '../../utils/constants';
 import PageHeader from '../../components/ui/PageHeader';
 import Card, { CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
@@ -344,9 +345,7 @@ export const GrievanceWorkbench = () => {
     );
   }
 
-  const backendBase = import.meta.env.VITE_API_URL
-    ? import.meta.env.VITE_API_URL.replace('/api', '')
-    : 'http://localhost:5010';
+  const backendBase = BACKEND_ORIGIN;
 
   const allowedNextStatuses = ALLOWED_TRANSITIONS[grievance.status] || [];
 
