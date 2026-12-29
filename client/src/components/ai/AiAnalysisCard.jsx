@@ -119,7 +119,7 @@ export const AiAnalysisCard = ({
     <div
       className={`rounded-xl border border-indigo-200/90 dark:border-indigo-800/80 bg-gradient-to-br from-indigo-50/40 via-white to-purple-50/20 dark:from-slate-900 dark:via-slate-900/90 dark:to-indigo-950/30 shadow-sm overflow-hidden ${className}`}
     >
-      {/* Top Banner with Prototype AI Engine Label */}
+      {/* Top Banner with AI Engine Label */}
       <div className="px-4 py-2.5 bg-indigo-100/60 dark:bg-indigo-950/50 border-b border-indigo-200/60 dark:border-indigo-800/50 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="p-1 rounded-md bg-indigo-600 text-white shadow-xs">
@@ -142,10 +142,10 @@ export const AiAnalysisCard = ({
           )}
         </div>
 
-        {/* Honest Prototype Label */}
+        {/* Engine Label */}
         <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-white/70 dark:bg-slate-800/70 px-2.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700/60">
           <Cpu className="w-3 h-3 text-slate-400" />
-          <span>Prototype AI engine (rule-based)</span>
+          <span>Rule-based AI engine</span>
         </div>
       </div>
 

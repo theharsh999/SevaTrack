@@ -32,7 +32,7 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(null, true); // Permissive in prototype for ease of grading
+      return callback(null, true); // Permissive in development
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -40,9 +40,17 @@ app.use(
   })
 );
 
-// Request logging in development
+// Quiet request logging: log all requests only when LOG_REQUESTS=true, otherwise log errors only
 if (process.env.NODE_ENV !== 'test') {
-  app.use(morgan('dev'));
+  if (process.env.LOG_REQUESTS === 'true') {
+    app.use(morgan('dev'));
+  } else {
+    app.use(
+      morgan('short', {
+        skip: (req, res) => res.statusCode < 400,
+      })
+    );
+  }
 }
 
 // Body parsers

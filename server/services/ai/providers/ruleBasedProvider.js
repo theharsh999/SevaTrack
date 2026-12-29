@@ -1,7 +1,7 @@
 /**
  * Rule-Based NLP Grievance Analyzer (Provider ID: rule-based-nlp-v1)
  *
- * NOTE: This is a deterministic, rule-based prototype engine utilizing weighted
+ * NOTE: This is a deterministic, rule-based NLP engine utilizing weighted
  * keyword/phrase matching, Hinglish lexicon mapping, and urgency heuristics.
  * It does not call remote LLM APIs or proprietary ML inference models.
  */

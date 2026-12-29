@@ -129,7 +129,7 @@ export const Login = () => {
           <div className="relative z-10 pt-8 border-t border-white/15 mt-8">
             <div className="flex items-center gap-2 text-[11px] text-brand-100">
               <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span>PBL Prototype &bull; Sem 5 Municipal Redressal System</span>
+              <span>SevaTrack Municipal Grievance Platform</span>
             </div>
           </div>
         </div>
@@ -222,7 +222,7 @@ export const Login = () => {
                   One-Click Demo Credentials
                 </span>
                 <span className="text-[10px] text-brand-600 dark:text-brand-400 font-medium">
-                  Instant Evaluator Testing
+                  Quick Access
                 </span>
               </div>
 

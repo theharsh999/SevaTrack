@@ -35,12 +35,12 @@ export const PublicLayout = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
-      {/* Top Banner Notice for Prototype */}
+      {/* Top Product Announcement Bar */}
       <div className="bg-gradient-to-r from-brand-700 via-brand-600 to-civic-teal-600 text-white text-xs py-1.5 px-4 text-center font-medium flex items-center justify-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-        <span>SevaTrack PBL Prototype &bull; Automated Municipal Grievance Redressal Platform</span>
-        <Link to="/dashboard/citizen" className="underline hover:text-brand-100 hidden sm:inline ml-2 text-[11px]">
-          Explore Prototype Dashboards &rarr;
+        <span>SevaTrack &bull; Automated Municipal Grievance Redressal Platform</span>
+        <Link to="/track" className="underline hover:text-brand-100 hidden sm:inline ml-2 text-[11px]">
+          Track a Grievance &rarr;
         </Link>
       </div>
 
@@ -232,7 +232,7 @@ export const PublicLayout = () => {
                 An intelligent municipal grievance resolution bridge connecting citizens with city departments through automated classification and SLA-bound tracking.
               </p>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 text-[11px] font-medium">
-                <span>Rule-Based AI Prototype v1.0</span>
+                <span>Rule-Based AI Engine v1.0</span>
               </div>
             </div>
 
@@ -265,10 +265,10 @@ export const PublicLayout = () => {
               </ul>
             </div>
 
-            {/* Dashboards (Prototype Switcher) */}
+            {/* Portals */}
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-white mb-3">
-                Prototype Portals
+                Platform Portals
               </h4>
               <ul className="space-y-2 text-xs">
                 <li>
@@ -289,13 +289,13 @@ export const PublicLayout = () => {
               </ul>
             </div>
 
-            {/* Transparency / Academic Note */}
+            {/* Platform Info */}
             <div>
               <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-white mb-3">
-                PBL Academic Notice
+                Platform Architecture
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Developed for Project-Based Learning (PBL) Semester 5. Built with MERN Stack + Tailwind CSS. Designed to demonstrate automated civic triage without complex enterprise overhead.
+                Built on the MERN Stack with Tailwind CSS, automated SLA enforcement, geospatial routing, and pluggable AI classification for transparent municipal governance.
               </p>
               <div className="mt-3 text-[11px] text-slate-400 dark:text-slate-500 flex items-center gap-1">
                 <span>Crafted with</span>
@@ -306,7 +306,7 @@ export const PublicLayout = () => {
           </div>
 
           <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400">
-            <p>&copy; {new Date().getFullYear()} SevaTrack PBL Project. Open prototype for civic empowerment.</p>
+            <p>&copy; {new Date().getFullYear()} SevaTrack. Automated municipal grievance redressal platform.</p>
             <p className="mt-2 sm:mt-0">Node v24 &bull; React 18 &bull; Express &bull; MongoDB</p>
           </div>
         </div>

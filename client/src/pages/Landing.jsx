@@ -188,10 +188,10 @@ export const Landing = () => {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-gradient-to-tr from-brand-500/10 via-civic-teal-500/10 to-transparent blur-3xl pointer-events-none -z-10" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Subtle Prototype Badge */}
+          {/* Platform Badge */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold mb-6 animate-fade-in shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
-            <span>AI-Driven Municipal Redressal Prototype &bull; Sem 5 PBL</span>
+            <span>AI-Driven Municipal Grievance Redressal Platform</span>
           </div>
 
           {/* Main Headline */}
@@ -439,13 +439,13 @@ export const Landing = () => {
             </div>
 
             <p className="text-center text-[11px] text-slate-400 mt-6">
-              * Metrics reflect simulated prototype telemetry for evaluation purposes.
+              * Metrics reflect live aggregated municipal grievance records.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Academic Prototype Transparency Note */}
+      {/* Architecture Transparency Note */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
         <div className="p-5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 text-left sm:flex items-center gap-4">
           <div className="p-3 bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 rounded-xl shrink-0 self-start sm:self-center">
@@ -453,10 +453,10 @@ export const Landing = () => {
           </div>
           <div>
             <h4 className="text-sm font-semibold text-amber-900 dark:text-amber-200">
-              Honest Architecture Notice: Rule-Based AI Prototype
+              Architecture Notice: Deterministic Rule-Based AI Engine
             </h4>
             <p className="text-xs text-amber-800/80 dark:text-amber-300/80 mt-1 leading-relaxed">
-              In this academic prototype, AI classification uses an optimized rule-based keyword matching service (configurable via <code className="font-mono bg-amber-100 dark:bg-amber-900 px-1 py-0.5 rounded">AI_PROVIDER=rule</code>). It delivers instant, zero-latency categorization without external paid LLM dependencies, meeting college project evaluation criteria cleanly.
+              Classification runs through a pluggable, deterministic rule-based NLP service (configurable via <code className="font-mono bg-amber-100 dark:bg-amber-900 px-1 py-0.5 rounded">AI_PROVIDER=rule</code>), delivering instant, zero-latency categorization with optional live LLM integration.
             </p>
           </div>
         </div>

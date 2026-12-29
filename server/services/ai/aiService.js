@@ -18,7 +18,7 @@
  *     reasoning: string,        // Transparent explanation of decision
  *     alternatives: Array<{ department: string, category: string, confidence: number }>,
  *     provider: string,         // e.g. 'rule-based-nlp-v1'
- *     isMock: boolean           // Flag identifying prototype rule engine
+ *     isMock: boolean           // Flag identifying deterministic rule engine
  *   }>
  */
 

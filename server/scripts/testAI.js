@@ -59,7 +59,7 @@ const SAMPLE_COMPLAINTS = [
 
 const runTests = async () => {
   console.log(`\n======================================================`);
-  console.log(`🤖 SevaTrack Prototype AI Analysis Engine Verification`);
+  console.log(`🤖 SevaTrack AI Analysis Engine Verification`);
   console.log(`Engine: Rule-Based Deterministic NLP (rule-based-nlp-v1)`);
   console.log(`======================================================\n`);
 

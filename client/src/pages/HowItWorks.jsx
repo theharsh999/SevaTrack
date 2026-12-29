@@ -195,7 +195,7 @@ export const HowItWorks = () => {
         </div>
       </section>
 
-      {/* AI Architecture & Prototype Transparency Section */}
+      {/* AI Architecture Transparency Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-slate-800 relative overflow-hidden">
           <div className="absolute right-0 top-0 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -203,7 +203,7 @@ export const HowItWorks = () => {
           <div className="relative z-10 max-w-4xl mx-auto">
             <div className="flex items-center gap-2 mb-3">
               <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-brand-500/20 text-brand-300 border border-brand-500/40 uppercase tracking-wider">
-                Academic & Engineering Transparency
+                Engineering Transparency
               </span>
             </div>
 
@@ -212,7 +212,7 @@ export const HowItWorks = () => {
             </h2>
 
             <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed">
-              In this PBL Prototype, the AI component operates via a high-performance, <strong>rule-based NLP analysis engine</strong> designed with an enterprise-ready, swappable provider abstraction pattern.
+              SevaTrack's AI layer runs a high-performance, <strong>rule-based NLP analysis engine</strong> behind an enterprise-ready, swappable provider abstraction pattern.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
@@ -221,7 +221,7 @@ export const HowItWorks = () => {
                   <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-sm text-white">How the Current Prototype Works</h4>
+                  <h4 className="font-bold text-sm text-white">How the Active Engine Works</h4>
                 </div>
                 <ul className="text-xs text-slate-300 space-y-2 mt-3 list-disc list-inside">
                   <li>Tokenizes grievance text and matches municipal civic vocabulary.</li>

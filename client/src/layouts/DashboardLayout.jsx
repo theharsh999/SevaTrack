@@ -151,7 +151,7 @@ export const DashboardLayout = () => {
           </button>
         </div>
 
-        {/* Prototype Role Switcher Badge */}
+        {/* Admin Role Switcher */}
         {!sidebarCollapsed && user?.role === 'admin' && (
           <div className="p-3 mx-3 my-3 bg-slate-50 dark:bg-slate-850 dark:bg-slate-800/40 rounded-xl border border-slate-200/70 dark:border-slate-800">
             <div className="flex items-center justify-between mb-1.5">
@@ -363,7 +363,7 @@ export const DashboardLayout = () => {
 
                   <div className="py-1 border-t border-slate-100 dark:border-slate-800">
                     <div className="px-3 py-1 text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-                      Switch Role View (Prototype):
+                      Switch Role View:
                     </div>
                     <button
                       onClick={() => navigate('/dashboard/citizen')}

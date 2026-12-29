@@ -262,7 +262,7 @@ export const AdminDashboard = () => {
         </div>
       </div>
 
-      {/* Evaluator Demo Controls Card */}
+      {/* SLA Engine Controls Card */}
       <Card className="p-4 sm:p-5 border-amber-300 dark:border-amber-700/60 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent shadow-xs">
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
@@ -272,10 +272,10 @@ export const AdminDashboard = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Evaluator Demo Tools — SLA Engine & Escalation Controls
+                  SLA Engine Controls — Monitoring & Escalation
                 </h4>
                 <Badge variant="warning" size="sm" className="font-semibold uppercase tracking-wider text-[10px]">
-                  Demo Only
+                  Manual Operations
                 </Badge>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 max-w-3xl leading-relaxed">

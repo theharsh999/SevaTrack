@@ -1,6 +1,6 @@
 # SevaTrack (सेवा ट्रैक) — AI-Driven Municipal Grievance Redressal Platform
 
-> **Project-Based Learning (PBL) Prototype — Semester 5**  
+> **Municipal Grievance Redressal & SLA Accountability Platform**  
 > An intelligent civic grievance routing and accountability bridge connecting citizens, ward officers, and municipal executives with automated AI classification, SLA-enforced escalations, and real-time public audit tracking.
 
 ---
@@ -27,7 +27,7 @@ Urban local bodies receive thousands of complaints daily concerning broken roadw
 | :--- | :--- |
 | **Citizen** | • Multi-step grievance lodge form with live client-side AI preview.<br>• Interactive Leaflet map with geo-pinning & ward auto-detection.<br>• Drag-and-drop evidence image attachments (up to 4 files, max 5MB).<br>• Public tracking portal by unique reference ID (e.g. `GRV-2026-000001`) with timeline audit.<br>• Notification bell & notifications center (routing, status changes, SLA notices).<br>• Interactive 5-star resolution feedback and 7-day dispute reopening modal. |
 | **Municipal Officer** | • Department-isolated resolution desk & assigned queue.<br>• Status workflow transitions (`Assigned` &rarr; `In Progress` &rarr; `Awaiting Verification` &rarr; `Resolved`).<br>• Internal investigation remarks (hidden from public/citizens).<br>• Category override tool with mandatory justification log.<br>• Internal reassignment to colleague officers within the department.<br>• Resolution submission with mandatory field completion summary and proof images.<br>• Departmental performance telemetry (SLA compliance rate, citizen rating KPI). |
-| **Municipal Admin** | • Executive citywide overview (open grievances, SLA breach count, satisfaction KPI).<br>• Departmental leaderboard and comparative analytics charts.<br>• Interactive municipal GIS Map with cluster markers, status filtering, and popups.<br>• Dedicated **Escalated & Overdue** command view for emergency intervention.<br>• Slide-over inspector drawer for reassignment and emergency priority overrides.<br>• Department and user account directory management.<br>• **Demo Controls Panel:** "Run SLA check now" & "Simulate SLA breach" for live evaluators. |
+| **Municipal Admin** | • Executive citywide overview (open grievances, SLA breach count, satisfaction KPI).<br>• Departmental leaderboard and comparative analytics charts.<br>• Interactive municipal GIS Map with cluster markers, status filtering, and popups.<br>• Dedicated **Escalated & Overdue** command view for emergency intervention.<br>• Slide-over inspector drawer for reassignment and emergency priority overrides.<br>• Department and user account directory management.<br>• **SLA Engine Controls:** On-demand SLA evaluation sweeps and test breach triggers. |
 
 ---
 
@@ -137,7 +137,7 @@ analyzeGrievance({ title, description, location }) => Promise<{
 - Evaluates **urgency signals** (e.g., words like *"sparking"*, *"dengue"*, *"open manhole"*, *"hospital access"*) to dynamically elevate priority to **High** or **Critical**.
 - Computes **calibrated confidence scores** (typically 88%–96%). Ambiguous complaints trigger `needsManualReview: true`.
 - Employs **Haversine geo-distance** to detect duplicate tickets within 200 meters.
-- **Why this design?** 100% deterministic, zero latency, zero third-party API costs, and works completely offline during academic evaluations.
+- **Why this design?** 100% deterministic, zero latency, zero third-party API costs, and works reliably in air-gapped or offline environments.
 
 ### Swapping to a Live LLM (Gemini / OpenAI)
 To integrate an LLM provider:
@@ -241,7 +241,7 @@ npm run dev
 
 ---
 
-## 10. Evaluator Demo Script (6–8 Minutes)
+## 10. End-to-End Walkthrough (6–8 Minutes)
 
 ### Step 1: Landing Page & Public Features (1 Minute)
 1. Open `http://localhost:5173`.

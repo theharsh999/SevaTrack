@@ -171,7 +171,7 @@ export const Profile = () => {
                 <Input
                   value={user.email}
                   disabled
-                  helperText="Email cannot be changed directly in prototype"
+                  helperText="Contact an administrator to update your email address"
                   leftIcon={<Mail className="w-4 h-4" />}
                 />
               </div>

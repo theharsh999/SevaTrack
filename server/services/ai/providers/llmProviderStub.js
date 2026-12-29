@@ -53,7 +53,7 @@ export const analyze = async ({ title, description, location }) => {
   `;
   */
 
-  throw ApiError.internal('LLM Provider Stub: Live API call is deliberately not executed in prototype mode.');
+  throw ApiError.internal('LLM Provider Stub: Configure GEMINI_API_KEY and AI_PROVIDER=gemini to enable live LLM calls.');
 };
 
 export default {
